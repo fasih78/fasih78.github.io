@@ -1,0 +1,35 @@
+{
+  "name": "Syed Muhammad Faseh — Backend Developer",
+  "short_name": "smfaseh",
+  "description": "Portfolio of Syed Muhammad Faseh — Node.js, NestJS & MongoDB Backend Developer in Karachi, Pakistan.",
+  "start_url": "/",
+  "scope": "/",
+  "id": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#eeeee8",
+  "theme_color": "#14b8a6",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "/images/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/og-cover.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/profile-hero.png",
+      "sizes": "1024x1536",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

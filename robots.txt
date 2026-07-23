@@ -1,0 +1,13 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+
+# Keep private / non-content paths out of search indexes
+Disallow: /api/
+Disallow: /404.html
+
+# Allow resume for discovery via clean URL
+Allow: /resume
+Allow: /downloads/
+
+Sitemap: https://syedmuhammadfaseh.dev/sitemap.xml

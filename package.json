@@ -1,0 +1,17 @@
+{
+  "name": "syed-muhammad-faseh-portfolio",
+  "version": "1.0.0",
+  "description": "Professional portfolio for Syed Muhammad Faseh — Node.js & NestJS Backend Developer",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "nodemailer": "^6.9.16"
+  },
+  "keywords": ["portfolio", "backend-developer", "nodejs", "nestjs"],
+  "author": "Syed Muhammad Faseh",
+  "license": "MIT"
+}
