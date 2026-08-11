@@ -2,19 +2,25 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://syedmuhammadfaseh.dev/</loc>
-    <lastmod>2026-07-16</lastmod>
+    <loc>https://fasih78.github.io/</loc>
+    <lastmod>2026-07-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://syedmuhammadfaseh.dev/images/og-cover.png</image:loc>
+      <image:loc>https://fasih78.github.io/images/og-cover.png</image:loc>
       <image:title>Syed Muhammad Faseh — Backend Developer</image:title>
       <image:caption>Node.js and NestJS Backend Developer in Karachi, Pakistan</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://syedmuhammadfaseh.dev/images/profile-hero.png</image:loc>
+      <image:loc>https://fasih78.github.io/images/profile-hero.png</image:loc>
       <image:title>Syed Muhammad Faseh portrait</image:title>
       <image:caption>Professional portrait of Backend Developer Syed Muhammad Faseh</image:caption>
     </image:image>
+  </url>
+  <url>
+    <loc>https://fasih78.github.io/downloads/smfaseh-resume.pdf</loc>
+    <lastmod>2026-07-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
 </urlset>

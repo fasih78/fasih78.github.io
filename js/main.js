@@ -90,6 +90,12 @@ function setFormStatus(text, type) {
   formStatus.hidden = false;
 }
 
+function openMailtoFallback(name, email, message) {
+  const subject = encodeURIComponent(`Portfolio contact from ${name}`);
+  const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+  window.location.href = `mailto:ssmfaseh@gmail.com?subject=${subject}&body=${body}`;
+}
+
 contactForm.addEventListener('submit', async e => {
   e.preventDefault();
   const form = e.target;
@@ -110,14 +116,18 @@ contactForm.addEventListener('submit', async e => {
 
     const data = await res.json().catch(() => ({}));
 
+    // Static hosts (e.g. GitHub Pages) have no API — fall back to email client
     if (!res.ok || !data.ok) {
-      throw new Error(data.error || 'Something went wrong. Please try again.');
+      openMailtoFallback(name, email, message);
+      setFormStatus('No server available — opened your email app to send the message.', 'success');
+      return;
     }
 
     setFormStatus(data.message || 'Message sent! I will get back to you soon.', 'success');
     form.reset();
-  } catch (err) {
-    setFormStatus(err.message || 'Failed to send message. Please try again or use LinkedIn.', 'error');
+  } catch {
+    openMailtoFallback(name, email, message);
+    setFormStatus('Opened your email app to send the message. You can also reach me on LinkedIn.', 'success');
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Send Message';

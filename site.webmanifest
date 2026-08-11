@@ -14,20 +14,20 @@
   "categories": ["business", "productivity"],
   "icons": [
     {
-      "src": "/images/favicon.svg",
+      "src": "images/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/images/og-cover.png",
+      "src": "images/og-cover.png",
       "sizes": "1200x630",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/images/profile-hero.png",
-      "sizes": "1024x1536",
+      "src": "images/smfaseh-logo.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }

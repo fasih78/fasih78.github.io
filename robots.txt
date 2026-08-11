@@ -2,12 +2,19 @@
 User-agent: *
 Allow: /
 
-# Keep private / non-content paths out of search indexes
-Disallow: /api/
+# Non-content / private paths
 Disallow: /404.html
+Disallow: /server.js
+Disallow: /package.json
+Disallow: /package-lock.json
+Disallow: /.env
+Disallow: /.env.example
+Disallow: /node_modules/
 
-# Allow resume for discovery via clean URL
-Allow: /resume
+# Public assets
 Allow: /downloads/
+Allow: /images/
+Allow: /css/
+Allow: /js/
 
-Sitemap: https://syedmuhammadfaseh.dev/sitemap.xml
+Sitemap: https://fasih78.github.io/sitemap.xml

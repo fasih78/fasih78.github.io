@@ -7,7 +7,7 @@ const nodemailer = require('nodemailer');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const CONTACT_TO = process.env.CONTACT_TO || 'ssmfaseh@gmail.com';
-const SITE_URL = process.env.SITE_URL || 'https://syedmuhammadfaseh.dev';
+const SITE_URL = process.env.SITE_URL || 'https://fasih78.github.io';
 
 app.disable('x-powered-by');
 
@@ -163,12 +163,12 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-// Unknown API routes → JSON 404
+// Unknown API routes â†’ JSON 404
 app.use('/api', (_req, res) => {
   res.status(404).json({ ok: false, error: 'API route not found.' });
 });
 
-// Unknown pages → real 404 (professional; no soft-404 homepage)
+// Unknown pages â†’ real 404 (professional; no soft-404 homepage)
 app.use((req, res) => {
   res.status(404).sendFile(path.join(__dirname, '404.html'));
 });
