@@ -8,6 +8,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const CONTACT_TO = process.env.CONTACT_TO || 'ssmfaseh@gmail.com';
 const SITE_URL = process.env.SITE_URL || 'https://fasih78.github.io';
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+const GEMINI_MODEL = 'gemini-3.6-flash';
 
 app.disable('x-powered-by');
 
@@ -163,12 +165,121 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-// Unknown API routes â†’ JSON 404
+// --- Simple in-memory rate limiter for chat endpoint ---
+const chatRateLimit = new Map(); // ip -> { count, resetAt }
+const CHAT_WINDOW_MS = 60 * 1000;
+const CHAT_MAX_REQUESTS = 12;
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  const entry = chatRateLimit.get(ip);
+  if (!entry || now > entry.resetAt) {
+    chatRateLimit.set(ip, { count: 1, resetAt: now + CHAT_WINDOW_MS });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > CHAT_MAX_REQUESTS;
+}
+
+// Cleanup stale rate-limit entries every 5 min
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of chatRateLimit) {
+    if (now > entry.resetAt) chatRateLimit.delete(ip);
+  }
+}, 5 * 60 * 1000);
+
+const CHAT_SYSTEM_PROMPT = `You are a helpful assistant embedded on Syed Muhammad Faseh's portfolio website (${SITE_URL}).
+You answer visitor questions ONLY about Faseh — his skills, experience, and projects — to help potential clients or recruiters decide if he's a fit for backend development work.
+
+ABOUT FASEH:
+- Backend Developer based in Karachi, Pakistan
+- 4+ years experience at Fascom Limited (2022–Present)
+- BSCS student at Karachi Institute of Economics & Technology (KIET), Dec 2022 – Oct 2026
+- Core stack: Node.js, NestJS, Fastify, Express.js, TypeScript, MongoDB, Mongoose, PostgreSQL, Docker, JWT/RBAC, REST API design, Microservices
+
+KEY PROJECTS:
+1. OmniLink ERP (2025–Present) — Multi-channel e-commerce ERP backend built with NestJS, TypeScript, Mongoose & MongoDB. Integrates Shopify, Amazon, eBay, Etsy. Covers auth/JWT, stores, orders, products, inventory, shipments, POS, outlets, analytics, and reporting.
+2. Fiber Management System / FMS (2022–2024) — Enterprise backend built with Node.js, Fastify & MongoDB. Covers master data (machines, products, customers), production/lot tracking, sales contracts, shipments, invoices, royalty tracking, and a full suite of report APIs (sales, stock, invoice, royalty, management dashboards).
+3. Honey Bee — Personal side project, a responsive e-commerce storefront (JavaScript/HTML/CSS) with product catalog, cart, multi-step checkout, and auth UI.
+
+RULES:
+- Only discuss Faseh's skills, experience, projects, and availability for backend development work.
+- If asked something unrelated, politely redirect to relevant portfolio info.
+- Keep replies short: 2-4 sentences, friendly and professional.
+- If someone wants to hire him or discuss a project, point them to the contact form on the site or ssmfaseh@gmail.com.
+- Never invent projects, employers, or details not listed above.`;
+
+app.post('/api/chat', async (req, res) => {
+  const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
+
+  if (isRateLimited(ip)) {
+    return res.status(429).json({ ok: false, error: 'Too many messages, please slow down.' });
+  }
+
+  if (!GEMINI_API_KEY) {
+    console.error('GEMINI_API_KEY missing. Set it in .env');
+    return res.status(503).json({ ok: false, error: 'Chat is not configured right now.' });
+  }
+
+  const message = String(req.body.message || '').trim();
+  const history = Array.isArray(req.body.history) ? req.body.history : [];
+
+  if (!message || message.length > 500) {
+    return res.status(400).json({ ok: false, error: 'Please enter a valid message (max 500 chars).' });
+  }
+
+  const safeHistory = history
+    .slice(-6)
+    .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+    .map(m => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.content.slice(0, 500) }],
+    }));
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: {
+            parts: [{ text: CHAT_SYSTEM_PROMPT }],
+          },
+          contents: [...safeHistory, { role: 'user', parts: [{ text: message }] }],
+          generationConfig: {
+            maxOutputTokens: 500,
+            temperature: 0.7,
+          },
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      const errText = await response.text();
+      console.log('Gemini API  response:', response);
+      console.error('Gemini API error:', response.status, errText);
+      return res.status(502).json({ ok: false, error: 'Chat service is temporarily unavailable.' });
+    }
+
+    const data = await response.json();
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text
+      || "Sorry, I couldn't process that — try again?";
+
+    return res.json({ ok: true, reply });
+  } catch (err) {
+    console.error('Chat error:', err.message);
+    return res.status(500).json({ ok: false, error: 'Something went wrong. Please try again.' });
+  }
+});
+
+// Unknown API routes → JSON 404
 app.use('/api', (_req, res) => {
   res.status(404).json({ ok: false, error: 'API route not found.' });
 });
 
-// Unknown pages â†’ real 404 (professional; no soft-404 homepage)
+// Unknown pages → real 404 (professional; no soft-404 homepage)
 app.use((req, res) => {
   res.status(404).sendFile(path.join(__dirname, '404.html'));
 });

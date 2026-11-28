@@ -202,6 +202,7 @@ document.getElementById('lightbox-prev').addEventListener('click', () => navLigh
 document.getElementById('lightbox-next').addEventListener('click', () => navLightbox(1));
 
 lightbox.addEventListener('click', e => {
+
   if (e.target === lightbox) closeLightbox();
 });
 
