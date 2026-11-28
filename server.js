@@ -50,6 +50,8 @@ app.use(
   })
 );
 
+
+
 app.get('/robots.txt', (_req, res) => {
   res.type('text/plain').sendFile(path.join(__dirname, 'robots.txt'));
 });
